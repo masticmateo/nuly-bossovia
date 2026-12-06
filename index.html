@@ -120,7 +120,7 @@
   <section id="s-choice" class="screen">
     <p class="kicker">Krok 2 z 3 — vyber si stranu</p>
     <h1>Chceš byť <span class="g">boss</span><br>alebo <span class="o">mrdka</span>?</h1>
-    <p class="lead">Dve tlačidlá, jedno rozhodnutie. Späť sa už nevrátiš.</p>
+    <p class="lead">Dve tlačidlá, jedno rozhodnutie.</p>
     <div class="btns">
       <button class="btn btn-boss" id="b-boss">Chcem byť boss<small>Zaplatíš 2,67 € a ozvem sa ti</small></button>
       <button class="btn btn-nuly" id="b-nuly">Chcem byť mrdka<small>Klikni a uvidíš</small></button>
@@ -199,17 +199,17 @@ $('form').addEventListener('submit', (e) => {
   ig = ig.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '');
 
   if (name.length < 3) { $('err').textContent = 'Napíš svoje meno.'; $('name').focus(); return; }
-  if (!/^[A-Za-z0-9._]{2,30}$/.test(ig)) { $('err').textContent = 'Napíš platný Instagram profil (napr. @tvoj_profil).'; $('ig').focus(); return; }
+  if (!/^[A-Za-z0-9._]{2,30}$/.test(ig)) { $('err').textContent = 'Napíš svoj profil na Instagrame (napr. @tvoj_profil).'; $('ig').focus(); return; }
 
   $('err').textContent = '';
   lead = { name, ig };
   try { sessionStorage.setItem('lead', JSON.stringify(lead)); } catch (e) {}
 
-  $('pay-who').innerHTML = 'Pre <b style="color:#fff">' + esc(name) +
+  $('pay-who').innerHTML = '<b style="color:#fff">' + esc(name) +
     '</b> · <b style="color:var(--green)">@' + esc(ig) + '</b>';
   $('pay-note').innerHTML = STRIPE_PAYMENT_LINK
     ? 'Platbu spracúva Stripe. Po zaplatení ťa vráti sem.'
-    : '<span class="test">test režim</span><br>Stripe Payment Link ešte nie je nastavený, takže sa reálne nič neúčtuje.';
+    : '<span class="test">testovací režim</span><br>Stripe Payment Link ešte nie je nastavený, takže sa reálne nič neúčtuje.';
   show('s-choice');
 });
 
@@ -229,11 +229,13 @@ $('b-pay').addEventListener('click', () => {
 });
 
 function done() {
-  const who = lead.ig ? ' <b style="color:var(--orange)">@' + esc(lead.ig) + '</b>' : '';
+  const who = lead.ig
+    ? ' na Instagrame — <b style="color:var(--orange)">@' + esc(lead.ig) + '</b>'
+    : '';
   $('done-lead').innerHTML = STRIPE_PAYMENT_LINK
-    ? 'Platba prijatá. Ozvem sa ti' + (who ? ' na Instagram' + who : '') + '.'
-    : '<span class="test">test režim</span><br>Nič sa neúčtovalo. Takto bude vyzerať obrazovka po platbe: ozvem sa ti'
-      + (who ? ' na Instagram' + who : '') + '.';
+    ? 'Platba prijatá. Ozvem sa ti' + who + '.'
+    : '<span class="test">testovací režim</span><br>Nič sa neúčtovalo. Takto bude vyzerať obrazovka po platbe: ozvem sa ti'
+      + who + '.';
   show('s-done');
 }
 
