@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NULY alebo BOSSOVIA</title>
+<title>Boss alebo mrdka</title>
 <style>
   :root{
     --green:#39ff14;
@@ -97,22 +97,11 @@
 
 <div class="wrap">
 
-  <!-- 1. VOĽBA -->
-  <section id="s-start" class="screen on">
-    <p class="kicker">Vyber si stranu</p>
-    <h1>Chcete byť <span class="o">nuly</span><br>alebo <span class="g">bossovia</span>?</h1>
-    <p class="lead">Dve tlačidlá. Jedno rozhodnutie. Spätná cesta neexistuje.</p>
-    <div class="btns">
-      <button class="btn btn-boss" id="b-boss">Chceme byť bossovia<small>Vyplníš dotazník a ozvem sa ti</small></button>
-      <button class="btn btn-nuly" id="b-nuly">Chceme byť nuly<small>Klikni a uvidíš</small></button>
-    </div>
-  </section>
-
-  <!-- 2. DOTAZNÍK -->
-  <section id="s-form" class="screen">
-    <p class="kicker">Krok 1 z 2 — dotazník</p>
-    <h1><span class="g">Bossovia</span></h1>
-    <p class="lead">Napíš mi, kto si. Potom platba a ozvem sa ti osobne.</p>
+  <!-- 1. DOTAZNÍK -->
+  <section id="s-form" class="screen on">
+    <p class="kicker">Krok 1 z 3 — kto si</p>
+    <h1>Najprv mi <span class="g">povedz, kto si</span></h1>
+    <p class="lead">Meno a Instagram. Až potom si vyberieš, na ktorej strane stojíš.</p>
     <form id="form" novalidate>
       <div class="field">
         <label for="name">Meno a priezvisko</label>
@@ -123,14 +112,25 @@
         <input class="inp" id="ig" name="ig" type="text" placeholder="@tvoj_profil" autocomplete="off" required>
       </div>
       <p class="err" id="err"></p>
-      <button class="btn btn-boss" type="submit">Pokračovať na platbu</button>
+      <button class="btn btn-boss" type="submit">Pokračovať</button>
     </form>
+  </section>
+
+  <!-- 2. VOĽBA -->
+  <section id="s-choice" class="screen">
+    <p class="kicker">Krok 2 z 3 — vyber si stranu</p>
+    <h1>Chceš byť <span class="g">boss</span><br>alebo <span class="o">mrdka</span>?</h1>
+    <p class="lead">Dve tlačidlá, jedno rozhodnutie. Späť sa už nevrátiš.</p>
+    <div class="btns">
+      <button class="btn btn-boss" id="b-boss">Chcem byť boss<small>Zaplatíš 2,67 € a ozvem sa ti</small></button>
+      <button class="btn btn-nuly" id="b-nuly">Chcem byť mrdka<small>Klikni a uvidíš</small></button>
+    </div>
     <button class="link" id="back">← späť</button>
   </section>
 
   <!-- 3. PLATBA -->
   <section id="s-pay" class="screen">
-    <p class="kicker">Krok 2 z 2 — platba</p>
+    <p class="kicker">Krok 3 z 3 — platba</p>
     <h1><span class="o">Platba</span></h1>
     <div class="price"><b>2,67 €</b><span>jednorazovo</span></div>
     <p class="lead" id="pay-who"></p>
@@ -138,7 +138,7 @@
       <button class="btn btn-boss" id="b-pay">Zaplatiť 2,67 €</button>
     </div>
     <p class="note" id="pay-note"></p>
-    <button class="link" id="back2">← späť na dotazník</button>
+    <button class="link" id="back2">← späť na výber</button>
   </section>
 
   <!-- 4. HOTOVO -->
@@ -151,7 +151,7 @@
 
 </div>
 
-<!-- NULY overlay -->
+<!-- MRDKA overlay -->
 <div id="nuly" aria-hidden="true"><p>Ty mrdka</p></div>
 
 <script>
@@ -170,7 +170,7 @@ const show = (id) => {
 
 let lead = { name: "", ig: "" };
 
-/* ---- NULA ---- */
+/* ---- MRDKA ---- */
 $('b-nuly').addEventListener('click', () => {
   const ov = $('nuly');
   ov.classList.add('on');
@@ -188,9 +188,9 @@ $('b-nuly').addEventListener('click', () => {
 });
 
 /* ---- BOSS ---- */
-$('b-boss').addEventListener('click', () => show('s-form'));
-$('back').addEventListener('click', () => show('s-start'));
-$('back2').addEventListener('click', () => show('s-form'));
+$('b-boss').addEventListener('click', () => show('s-pay'));
+$('back').addEventListener('click', () => show('s-form'));
+$('back2').addEventListener('click', () => show('s-choice'));
 
 $('form').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -210,7 +210,7 @@ $('form').addEventListener('submit', (e) => {
   $('pay-note').innerHTML = STRIPE_PAYMENT_LINK
     ? 'Platbu spracúva Stripe. Po zaplatení ťa vráti sem.'
     : '<span class="test">test režim</span><br>Stripe Payment Link ešte nie je nastavený, takže sa reálne nič neúčtuje.';
-  show('s-pay');
+  show('s-choice');
 });
 
 $('b-pay').addEventListener('click', () => {
