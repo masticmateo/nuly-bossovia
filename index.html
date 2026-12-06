@@ -113,6 +113,7 @@
       </div>
       <p class="err" id="err"></p>
       <button class="btn btn-boss" type="submit">Pokračovať</button>
+      <p class="note">Meno a Instagram sa uložia hneď po kliknutí na Pokračovať.</p>
     </form>
   </section>
 
@@ -159,7 +160,24 @@
    Vlož sem svoj Stripe Payment Link na 2,67 € (vytvoríš si ho v Stripe dashboarde).
    Kým je prázdne, platba beží v TEST režime (nič sa neúčtuje).            */
 const STRIPE_PAYMENT_LINK = ""; // napr. "https://buy.stripe.com/xxxxxxxx"
+
+/* Adresa Google Apps Script webovej aplikácie, ktorá zapisuje do tabuľky.
+   Kým je prázdne, nič sa nikam neposiela.                                  */
+const LOG_URL = ""; // napr. "https://script.google.com/macros/s/AKfy.../exec"
 /* ====================== */
+
+/* Zápis jednej udalosti do tabuľky. Nikdy nesmie zdržať ani rozbiť stránku. */
+function logEvent(event) {
+  if (!LOG_URL) return;
+  const body = JSON.stringify({ event: event, name: lead.name, ig: lead.ig });
+  try {
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(LOG_URL, new Blob([body], { type: 'text/plain;charset=UTF-8' }));
+      return;
+    }
+    fetch(LOG_URL, { method: 'POST', body: body, mode: 'no-cors', keepalive: true });
+  } catch (e) {}
+}
 
 const $ = (id) => document.getElementById(id);
 const show = (id) => {
@@ -172,6 +190,7 @@ let lead = { name: "", ig: "" };
 
 /* ---- MRDKA ---- */
 $('b-nuly').addEventListener('click', () => {
+  logEvent('mrdka');
   const ov = $('nuly');
   ov.classList.add('on');
   ov.setAttribute('aria-hidden', 'false');
@@ -188,7 +207,7 @@ $('b-nuly').addEventListener('click', () => {
 });
 
 /* ---- BOSS ---- */
-$('b-boss').addEventListener('click', () => show('s-pay'));
+$('b-boss').addEventListener('click', () => { logEvent('boss'); show('s-pay'); });
 $('back').addEventListener('click', () => show('s-form'));
 $('back2').addEventListener('click', () => show('s-choice'));
 
@@ -210,6 +229,7 @@ $('form').addEventListener('submit', (e) => {
   $('pay-note').innerHTML = STRIPE_PAYMENT_LINK
     ? 'Platbu spracúva Stripe. Po zaplatení ťa vráti sem.'
     : '<span class="test">testovací režim</span><br>Stripe Payment Link ešte nie je nastavený, takže sa reálne nič neúčtuje.';
+  logEvent('registered');
   show('s-choice');
 });
 
